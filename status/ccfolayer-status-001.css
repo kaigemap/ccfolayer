@@ -73,6 +73,10 @@
   transform: none !important;
   position: absolute !important;
 }
+/* イニシアチブが空のキャラはバッジを出さない（上の transform:none で消えなくなるため） */
+.MuiBadge-badge.MuiBadge-invisible {
+  display: none;
+}
 
 /* ステータスの文字（名前と値）を棒の上に持ち上げる */
 .MuiTypography-body2 {
