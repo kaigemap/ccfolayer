@@ -64,11 +64,13 @@
    変わるため使わず、Mui〜のクラスと要素の並びで指定している。
    ============================================================ */
 
-/* 右上のバッジ（イニシアチブの数字） */
+/* 右上のバッジ（イニシアチブの数字）：アバター枠の右上の角にぴったり付ける。
+   角の丸みは枠の角丸から枠線の太さを引いた分にして、枠の角と揃える */
 .MuiBadge-badge {
-  border-radius: 0px 10px 0px 10px;
-  top: 14px !important;
-  right: 21px !important;
+  border-radius: 0 calc(var(--avatar-border-radius) - var(--avatar-border-size)) 0 calc(var(--avatar-border-radius) - var(--avatar-border-size));
+  top: var(--avatar-border-size) !important;
+  right: var(--avatar-border-size) !important;
+  transform: none !important;
   position: absolute !important;
 }
 
@@ -92,6 +94,7 @@ div:has(> .MuiBadge-root) {
   height: var(--avatar-height);
 }
 .MuiBadge-root > .MuiAvatar-root {
+  box-sizing: border-box;
   border-radius: var(--avatar-border-radius);
   background: var(--avatar-background);
 }
