@@ -1,6 +1,30 @@
 @import url("https://yudukiak.github.io/ccfoliaCSS/CSS/status/main.css");
 
-/* 変数上書き */
+/* ============================================================
+   キャラごとのアバター調整（ここを手で書き換える）
+   ------------------------------------------------------------
+   キャラの画像URLの一部（ファイル名など）でキャラを指定して、
+   アバター枠に写る範囲を変えられる。指定しないキャラはそのまま。
+
+   --face-scale : 拡大率（1 = そのまま、1.5 = 1.5倍）
+   --face-x     : 拡大の横の基準位置（0% = 左、50% = 中央、100% = 右）
+   --face-y     : 拡大の縦の基準位置（0% = 上、100% = 下）
+
+   画像URLは、ココフォリアでキャラの画像を右クリック →
+   「画像アドレスをコピー」などで確認できる。
+   キャラを増やすときは、下のブロックをコピーして増やす。
+   ============================================================ */
+
+/* 1人目（"ここに画像URLの一部" を書き換える。書き換えるまでは何にも効かない） */
+.MuiBadge-root img[src*="ここに画像URLの一部"] {
+  --face-scale: 1.5;
+  --face-y: 10%;
+}
+
+
+/* ============================================================
+   全体の見た目の設定（色・サイズ）
+   ============================================================ */
 :root {
     --avatar-height: 80px;
     --avatar-width: 140px;
@@ -32,87 +56,97 @@
     --status-border-shadow: var(--border-shadow, 0);
 }
 
-.bOcrjs {
-    padding: 0px;
-    bottom: 0px;
-    position: absolute;
-}
 
+/* ============================================================
+   ここから下は基本的に触らない
+   ココフォリアの画面構造に合わせた指定。
+   ハッシュ付きのクラス名（例：.fHePpg）はココフォリアの更新で
+   変わるため使わず、Mui〜のクラスと要素の並びで指定している。
+   ============================================================ */
+
+/* 右上のバッジ（イニシアチブの数字）：アバター枠の右上の角にぴったり付ける。
+   角の丸みは枠の角丸から枠線の太さを引いた分にして、枠の角と揃える */
 .MuiBadge-badge {
-    border-radius: 0px 10px 0px 10px;
-    top: 14px !important;
-    right: 21px !important;
-    position: absolute !important;
+  border-radius: 0 calc(var(--avatar-border-radius) - var(--avatar-border-size)) 0 calc(var(--avatar-border-radius) - var(--avatar-border-size));
+  top: var(--avatar-border-size) !important;
+  right: var(--avatar-border-size) !important;
+  transform: none !important;
+  position: absolute !important;
+}
+/* イニシアチブが空のキャラはバッジを出さない（上の transform:none で消えなくなるため） */
+.MuiBadge-badge.MuiBadge-invisible {
+  display: none;
 }
 
-.APSsb {
-  flex-direction: column;
-  position: relative;
-  width: var(--avater-container-width);
-  justify-content: flex-end;
-}
-
-.jfazhi {
-  margin-left: 0px;
-  display: grid;
-  gap: 24px;
-  padding-top: 28px
-}
-
-.kzKPwU {
-  margin: 1px ;
-}
-
+/* ステータスの文字（名前と値）を棒の上に持ち上げる */
 .MuiTypography-body2 {
   padding: 0px 2px;
-  margin-top: -54px
+  margin-top: -54px;
 }
 
-[variant="bar"]>div {
-  overflow: visible;
-}
-
-[variant="bar"]>div>div {
-  height: 28px;
-}
-
-/* ステータス行の間隔を確保する。
-   ココフォリア側の更新で1行あたりの高さが縮み、行間が12pxしか
-   なくなった。上の margin-top:-54px で棒の上に持ち上げている
-   テキスト（約30px）がその隙間に収まらず、行同士が重なるので、
-   行間だけを広げる。棒の太さ・色・テキストと棒の位置関係は変えない。 */
-[variant="bar"] {
-  row-gap: 30px;
-}
-
-/* 画像の下部にステータスを移動 */
-/* 旧 .csWTEe。ココフォリア側の更新でこのハッシュクラスが消えたため、
-   アバター（.MuiBadge-root）を直接の子に持つ div という構造で指定し直す。
-   これが効かないとアバターとステータスが横並びになる。 */
+/* 1キャラ分の並び：アバターの下にステータスを置く */
 div:has(> .MuiBadge-root) {
   flex-direction: column;
   gap: 24px;
 }
 
-/* 画像のところ */
-.fHePpg {
-  display: flex;
-  flex-direction: column;
-  min-height: var(--avatar-height);
+/* アバターの枠：角丸・背景・枠線は一番外側の枠にだけ付ける
+   （色や角丸の大きさは :root の --avatar-〜 で変える） */
+.MuiBadge-root,
+.MuiBadge-root > .MuiAvatar-root {
   width: var(--avatar-width);
+  height: var(--avatar-height);
 }
-.fHePpg::before {
-  flex-shrink: 1;
-  flex-grow: 1;
-  content: "";
+.MuiBadge-root > .MuiAvatar-root {
+  box-sizing: border-box;
+  border-radius: var(--avatar-border-radius);
+  background: var(--avatar-background);
 }
-.fHePpg img {
-  max-width: 60%;
-  flex-shrink: 0;
+/* 枠の中の要素は枠いっぱいに広げ、角丸・背景・枠線は付けない */
+.MuiBadge-root > .MuiAvatar-root > .MuiButtonBase-root,
+.MuiBadge-root .MuiAvatar-root:has(> img) {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  background: transparent;
 }
 
-/* ステータス集団の左余白消す */
-.ScykT {
+/* アバターの画像：枠いっぱいに広げ、上端を基準に切り抜いて顔を写す。
+   拡大率と位置は冒頭の「キャラごとのアバター調整」で変える */
+.MuiBadge-root .MuiAvatar-root:has(> img) img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--face-x, 50%) var(--face-y, 0%);
+  transform: scale(var(--face-scale, 1));
+  transform-origin: var(--face-x, 50%) var(--face-y, 0%);
+}
+
+/* ステータス欄：左余白をなくし、行の間隔を空けて縦1列に並べる */
+div:has(> .MuiBadge-root) > div > div {
   margin-left: 0;
   gap: 20px;
+  max-width: calc((var(--status-width) + var(--status-border-width)*2 + 8px) * var(--status-column));
+}
+
+/* ステータス1行分（文字＋棒） */
+div:has(> .MuiBadge-root) > div > div > div {
+  overflow: visible;
+  height: var(--status-height);
+  width: var(--status-width);
+  border: var(--status-border-width) var(--status-border-style) var(--status-border-color);
+  border-image: var(--status-border-image);
+  border-radius: var(--status-border-radius);
+  box-shadow: var(--status-border-shadow);
+}
+div:has(> .MuiBadge-root) > div > div > div > div {
+  height: 28px;
+  width: var(--status-width);
+}
+
+/* ステータスの棒の中身（色の付いた部分） */
+div:has(> .MuiBadge-root) > div > div > div > div:nth-child(2) > div {
+  height: var(--status-height);
+  background: var(--status-background);
 }
