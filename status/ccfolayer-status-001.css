@@ -95,21 +95,22 @@ div:has(> .MuiBadge-root) {
 }
 
 /* 画像のところ */
-/* 旧 .fHePpg。ハッシュクラスが消えたため、画像を直接持つアバター要素で指定 */
+/* 旧 .fHePpg。ハッシュクラスが消えたため、アバターの枠を入れ子ごとアバターサイズに揃え、
+   画像は切らずに中央下寄せで収める（横長画像も全体が見える） */
+.MuiBadge-root,
+.MuiBadge-root > .MuiAvatar-root,
+.MuiBadge-root > .MuiAvatar-root > .MuiButtonBase-root,
 .MuiBadge-root .MuiAvatar-root:has(> img) {
-  display: flex;
-  flex-direction: column;
-  min-height: var(--avatar-height);
   width: var(--avatar-width);
-}
-.MuiBadge-root .MuiAvatar-root:has(> img)::before {
-  flex-shrink: 1;
-  flex-grow: 1;
-  content: "";
+  height: var(--avatar-height);
+  border-radius: 0;
+  background: transparent;
 }
 .MuiBadge-root .MuiAvatar-root:has(> img) img {
-  max-width: 60%;
-  flex-shrink: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
 }
 
 /* ステータス集団の左余白消す */
