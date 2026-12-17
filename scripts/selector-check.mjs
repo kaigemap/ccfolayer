@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 // テスト部屋の URL は公開リポジトリに書かず、リポジトリの Secret「CCFOLIA_ROOM」から渡す
 const ROOM = process.env.CCFOLIA_ROOM;
 if (!ROOM) {
-  console.error("Secret CCFOLIA_ROOM（テスト部屋の URL）が設定されていません。");
+  console.log("::error::Secret CCFOLIA_ROOM（テスト部屋の URL）が設定されていません。");
   process.exit(1);
 }
 const FILES = {
