@@ -9,3 +9,6 @@ TRPGセッション際のココフォリアをOBSで録画するにあたり、�
 ## Docs
 
 - [OBSでココフォリアを録画するときのカスタムCSS](https://note.com/kaige_h/m/me2ed31ea492f)
+## 自動チェック
+
+`.github/workflows/selector-check.yml` が毎日 6:00（日本時間）にココフォリアのテスト部屋を開き、CSS のセレクタが今の画面に当たるかを確かめます。当たらない箇所があれば Issue を作ります。Actions タブの「セレクタ照合」から手動でも実行できます。テスト部屋の URL はリポジトリの Secret `CCFOLIA_ROOM` に入れておきます。

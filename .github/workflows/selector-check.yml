@@ -1,0 +1,74 @@
+name: セレクタ照合
+
+on:
+  schedule:
+    - cron: "0 21 * * *" # 毎日 6:00 JST
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "status/**"
+      - "chat/**"
+      - "scripts/selector-check.mjs"
+      - ".github/workflows/selector-check.yml"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright を入れる
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: テスト部屋で照合する
+        env:
+          CCFOLIA_ROOM: ${{ secrets.CCFOLIA_ROOM }}
+        run: node scripts/selector-check.mjs
+      - name: 結果を保存する
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selector-check
+          path: |
+            selector-check-result.json
+            selector-check.png
+          if-no-files-found: ignore
+      - name: 崩れていたら Issue を作る
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          loaded=$(jq -r '.loaded' selector-check-result.json)
+          count=$(jq '.broken | length' selector-check-result.json)
+          if [ "$loaded" = "true" ] && [ "$count" = "0" ]; then
+            echo "崩れなし"
+            exit 0
+          fi
+          title="セレクタ照合: CSSが当たらない箇所があります"
+          {
+            echo "ココフォリア $(jq -r '.version // "不明"' selector-check-result.json) で照合した結果です。"
+            echo
+            if [ "$loaded" != "true" ]; then
+              echo "テスト部屋の読み込みに失敗しました（キャラ駒が表示されませんでした）。"
+            else
+              echo "当たらなかったセレクタ:"
+              jq -r '.broken[] | "- `" + . + "`"' selector-check-result.json
+            fi
+            echo
+            echo "実行結果とスクリーンショット: $RUN_URL"
+          } > body.md
+          existing=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --body-file body.md
+          else
+            gh issue create --title "$title" --body-file body.md
+          fi
