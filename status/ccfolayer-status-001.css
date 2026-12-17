@@ -110,8 +110,22 @@ div:has(> .MuiBadge-root) {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center top;
+  object-position: var(--face-x, 50%) var(--face-y, 0%);
+  transform: scale(var(--face-scale, 1));
+  transform-origin: var(--face-x, 50%) var(--face-y, 0%);
 }
+
+/* キャラごとの拡大率・位置
+   画像URLの一部（ファイル名など）でキャラを指定して、下の3つを変えられる。
+   --face-scale: 拡大率（1 = そのまま）
+   --face-x: 横の基準位置（0% = 左、50% = 中央、100% = 右）
+   --face-y: 縦の基準位置（0% = 上、100% = 下）
+   例：
+   .MuiBadge-root img[src*="画像URLの一部"] {
+     --face-scale: 1.5;
+     --face-y: 10%;
+   }
+*/
 
 /* ステータス集団の左余白消す */
 /* 旧 .ScykT。ハッシュクラスが消えたため構造で指定（アバターの隣のステータス欄の中の、行をまとめる div） */
