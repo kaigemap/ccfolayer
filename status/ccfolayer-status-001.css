@@ -96,7 +96,7 @@ div:has(> .MuiBadge-root) {
 
 /* 画像のところ */
 /* 旧 .fHePpg。ハッシュクラスが消えたため、アバターの枠を入れ子ごとアバターサイズに揃え、
-   画像は切らずに中央下寄せで収める（横長画像も全体が見える） */
+   画像は枠いっぱいに広げ、上端を基準に切り抜いて顔が見えるようにする */
 .MuiBadge-root,
 .MuiBadge-root > .MuiAvatar-root,
 .MuiBadge-root > .MuiAvatar-root > .MuiButtonBase-root,
@@ -109,8 +109,8 @@ div:has(> .MuiBadge-root) {
 .MuiBadge-root .MuiAvatar-root:has(> img) img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
+  object-fit: cover;
+  object-position: center top;
 }
 
 /* ステータス集団の左余白消す */
