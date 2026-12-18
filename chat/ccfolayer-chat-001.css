@@ -511,3 +511,9 @@ ccfolayer-chat-001
   color: #ff4b56;
   font-weight: bold;
 }
+
+/* 画像のない発言（HPやSANの変更ログなど）では、名前色の丸を出さない。
+   丸を残したいときはこのブロックを消す。最後の発言（大きい表示）は対象外 */
+.MuiList-root>div>div>div:not(:nth-last-child(-n+1)):not(:has(.MuiListItemAvatar-root img)) .MuiListItemText-primary::before {
+  background: transparent !important;
+}
