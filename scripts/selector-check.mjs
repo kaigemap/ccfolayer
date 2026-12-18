@@ -82,3 +82,7 @@ const lines = [
 ];
 if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n", { flag: "a" });
 console.log(lines.join("\n"));
+// PR やチェック結果の画面に出す注釈
+if (!loaded) console.log("::error::テスト部屋の読み込みに失敗しました（キャラ駒が表示されませんでした）");
+for (const b of broken) console.log(`::warning::当たらないセレクタ ${b}`);
+console.log(`::notice::ココフォリア ${version ?? "不明"} / 照合 ${rows.length} 件 / 当たらない ${loaded ? broken.length : "未確認"} 件`);
