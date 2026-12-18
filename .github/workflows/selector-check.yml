@@ -8,7 +8,7 @@ on:
     paths:
       - "status/**"
       - "chat/**"
-      - "scripts/selector-check.mjs"
+      - "scripts/**"
       - ".github/workflows/selector-check.yml"
 
 permissions:
@@ -39,7 +39,7 @@ jobs:
           name: selector-check
           path: |
             selector-check-result.json
-            selector-check.png
+            visual-*.png
           if-no-files-found: ignore
       - name: 結果を Issue に反映する
         if: github.event_name != 'pull_request'
@@ -48,13 +48,13 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           loaded=$(jq -r '.loaded' selector-check-result.json)
-          count=$(jq '.broken | length' selector-check-result.json)
-          title="セレクタ照合: CSSが当たらない箇所があります"
+          count=$(jq '(.broken | length) + (.visual // [] | length)' selector-check-result.json)
+          title="セレクタ照合: CSSの崩れが見つかりました"
           existing=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
           if [ "$loaded" = "true" ] && [ "$count" = "0" ]; then
             echo "崩れなし"
             if [ -n "$existing" ]; then
-              gh issue close "$existing" --comment "照合ですべてのセレクタが当たるようになったので閉じます。$RUN_URL"
+              gh issue close "$existing" --comment "照合と見た目チェックで問題がなくなったので閉じます。$RUN_URL"
             fi
             exit 0
           fi
@@ -64,8 +64,15 @@ jobs:
             if [ "$loaded" != "true" ]; then
               echo "テスト部屋の読み込みに失敗しました（キャラ駒が表示されませんでした）。"
             else
-              echo "当たらなかったセレクタ:"
-              jq -r '.broken[] | "- `" + . + "`"' selector-check-result.json
+              if [ "$(jq '.broken | length' selector-check-result.json)" != "0" ]; then
+                echo "当たらなかったセレクタ:"
+                jq -r '.broken[] | "- `" + . + "`"' selector-check-result.json
+                echo
+              fi
+              if [ "$(jq '.visual // [] | length' selector-check-result.json)" != "0" ]; then
+                echo "見た目の問題:"
+                jq -r '.visual[] | "- " + .' selector-check-result.json
+              fi
             fi
             echo
             echo "実行結果とスクリーンショット: $RUN_URL"
