@@ -23,7 +23,9 @@ const OPTIONAL = [
   ".MuiBadge-badge.MuiBadge-invisible",
 ];
 // キャラごとの調整ブロック（画像URLで当てるもの）は利用者が書き換える前提なので照合しない
-const isOptional = sel => OPTIONAL.includes(sel) || sel.includes("img[src*=");
+// 最後の発言のアイコン画像は、最後がステータス変更などのシステムメッセージ（アイコンなし）だと0件になる
+const isOptional = sel => OPTIONAL.includes(sel) || sel.includes("img[src*=")
+  || (sel.includes("nth-last-child") && /\bimg\b/.test(sel));
 
 const strip = s => s.replace(/::?(before|after)\b/g, "").trim();
 const selectorsOf = css => {
