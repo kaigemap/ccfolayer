@@ -41,7 +41,7 @@ jobs:
             selector-check-result.json
             selector-check.png
           if-no-files-found: ignore
-      - name: 崩れていたら Issue を作る
+      - name: 結果を Issue に反映する
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,11 +49,15 @@ jobs:
         run: |
           loaded=$(jq -r '.loaded' selector-check-result.json)
           count=$(jq '.broken | length' selector-check-result.json)
+          title="セレクタ照合: CSSが当たらない箇所があります"
+          existing=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
           if [ "$loaded" = "true" ] && [ "$count" = "0" ]; then
             echo "崩れなし"
+            if [ -n "$existing" ]; then
+              gh issue close "$existing" --comment "照合ですべてのセレクタが当たるようになったので閉じます。$RUN_URL"
+            fi
             exit 0
           fi
-          title="セレクタ照合: CSSが当たらない箇所があります"
           {
             echo "ココフォリア $(jq -r '.version // "不明"' selector-check-result.json) で照合した結果です。"
             echo
@@ -66,7 +70,6 @@ jobs:
             echo
             echo "実行結果とスクリーンショット: $RUN_URL"
           } > body.md
-          existing=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
           if [ -n "$existing" ]; then
             gh issue edit "$existing" --body-file body.md
           else
