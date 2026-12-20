@@ -4,6 +4,7 @@
 // スクリーンショット（CSS を当てた状態）に保存する。
 import { chromium } from "playwright";
 import { readFileSync, writeFileSync } from "node:fs";
+import { checkStatus, checkChat } from "./visual-checks.mjs";
 
 // テスト部屋の URL は公開リポジトリに書かず、リポジトリの Secret「CCFOLIA_ROOM」から渡す
 const ROOM = process.env.CCFOLIA_ROOM;
@@ -63,15 +64,34 @@ const broken = loaded
   ? rows.filter(r => (r.count === 0 || r.count === "invalid") && !r.optional).map(r => `${r.file}: ${r.sel}`)
   : [];
 
-// 見た目の確認用に、CSS を当てた状態のスクリーンショットを残す
-for (const path of Object.values(FILES)) {
-  await page.addStyleTag({ content: readFileSync(path, "utf8") }).catch(() => {});
+// 見た目チェック: CSS を1ファイルずつ当てた画面で、寸法と位置が設定どおりかを測る
+const VISUAL = { status: checkStatus, chat: checkChat };
+const visual = [];
+if (loaded) {
+  await page.close();
+  for (const [file, path] of Object.entries(FILES)) {
+    const p = await browser.newPage({ viewport: { width: 1400, height: 900 }, locale: "ja-JP" });
+    p.on("dialog", d => d.dismiss().catch(() => {}));
+    try {
+      await p.goto(ROOM, { waitUntil: "domcontentloaded", timeout: 90_000 });
+      await p.waitForSelector(".MuiBadge-root", { timeout: 90_000 });
+      await p.waitForTimeout(5_000);
+      await p.addStyleTag({ content: readFileSync(path, "utf8") });
+      await p.waitForTimeout(3_000);
+      for (const problem of await p.evaluate(VISUAL[file])) visual.push(`${file}: ${problem}`);
+      // スクリーンショットは見やすさのため、背景を暗くしてチャットのフェードを止めた状態で撮る
+      await p.addStyleTag({ content: "html{background:#3a3f4b !important} *{animation-delay:-1s !important;animation-play-state:paused !important}" });
+      await p.waitForTimeout(500);
+      await p.screenshot({ path: `visual-${file}.png` });
+    } catch (e) {
+      visual.push(`${file}: 見た目チェックを実行できなかった（${e.message.split("\n")[0]}）`);
+    }
+    await p.close();
+  }
 }
-await page.waitForTimeout(3_000);
-await page.screenshot({ path: "selector-check.png" });
 await browser.close();
 
-const result = { checked_at: new Date().toISOString(), loaded, version, broken, rows };
+const result = { checked_at: new Date().toISOString(), loaded, version, broken, visual, rows };
 writeFileSync("selector-check-result.json", JSON.stringify(result, null, 2));
 
 const lines = [
@@ -81,10 +101,13 @@ const lines = [
   `- 部屋の読み込み: ${loaded ? "OK" : "失敗（キャラ駒が表示されなかった）"}`,
   `- 当たらなかったセレクタ: ${loaded ? broken.length : "未確認"}`,
   ...broken.map(b => `  - \`${b}\``),
+  `- 見た目の問題: ${loaded ? visual.length : "未確認"}`,
+  ...visual.map(v => `  - ${v}`),
 ];
 if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n", { flag: "a" });
 console.log(lines.join("\n"));
 // PR やチェック結果の画面に出す注釈
 if (!loaded) console.log("::error::テスト部屋の読み込みに失敗しました（キャラ駒が表示されませんでした）");
 for (const b of broken) console.log(`::warning::当たらないセレクタ ${b}`);
-console.log(`::notice::ココフォリア ${version ?? "不明"} / 照合 ${rows.length} 件 / 当たらない ${loaded ? broken.length : "未確認"} 件`);
+for (const v of visual) console.log(`::warning::見た目 ${v}`);
+console.log(`::notice::ココフォリア ${version ?? "不明"} / 照合 ${rows.length} 件 / 当たらない ${loaded ? broken.length : "未確認"} 件 / 見た目の問題 ${loaded ? visual.length : "未確認"} 件`);
