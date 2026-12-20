@@ -388,7 +388,7 @@ ccfolayer-chat-001
   --primary-chat-height: 180px;
   --primary-chat-margin-top: 16px;
   --primary-chat-font-size: 2rem;
-  --primary-icon-offset-x: 20px; /** 大きいアイコン画像を右へずらす量（0pxで左端ぴったり） */
+  --primary-icon-offset-x: 10px; /** 大きいアイコン画像を右へずらす量（0pxで左端ぴったり） */
 }
 
 /* 通常チャット位置をあわせる */
