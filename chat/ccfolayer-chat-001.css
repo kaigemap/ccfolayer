@@ -388,6 +388,7 @@ ccfolayer-chat-001
   --primary-chat-height: 180px;
   --primary-chat-margin-top: 16px;
   --primary-chat-font-size: 2rem;
+  --primary-icon-offset-x: 10px; /** 大きいアイコン画像を右へずらす量（0pxで左端ぴったり） */
 }
 
 /* 通常チャット位置をあわせる */
@@ -443,6 +444,7 @@ ccfolayer-chat-001
   max-height: 100% !important;
   object-fit: cover !important;
   object-position: top !important;
+  transform: translateX(var(--primary-icon-offset-x));
   filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.25));
 }
 
@@ -508,4 +510,10 @@ ccfolayer-chat-001
   font-size: inherit;
   color: #ff4b56;
   font-weight: bold;
+}
+
+/* 画像のない発言（HPやSANの変更ログなど）では、名前色の丸を出さない。
+   丸を残したいときはこのブロックを消す。最後の発言（大きい表示）は対象外 */
+.MuiList-root>div>div>div:not(:nth-last-child(-n+1)):not(:has(.MuiListItemAvatar-root img)) .MuiListItemText-primary::before {
+  background: transparent !important;
 }
