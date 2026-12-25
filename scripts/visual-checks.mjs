@@ -115,7 +115,7 @@ export function checkChat() {
   const MAIN_CHAT_H = px("--primary-chat-height");
   const FONT = px("--font-size-result"), MAIN_FONT = px("--primary-chat-font-size");
 
-  const items = [...document.querySelectorAll(".MuiList-root > div > div > div")];
+  const items = [...document.querySelectorAll(".MuiList-root > div > div")];
   if (items.length === 0) return ["チャットの発言が見つからない"];
 
   // 表示されるのは最後の5件だけ
