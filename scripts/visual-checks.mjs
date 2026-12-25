@@ -168,3 +168,74 @@ export function checkChat() {
   });
   return problems;
 }
+
+// 雑談タブ表示（chat/ccfolayer-chat-zatsudan-001.css）
+// 最後の3件だけを小さいアイコン付きで縦に並べ、下揃え（または上揃え）にする
+export function checkZatsudan() {
+  const T = 1.5;
+  const problems = [];
+  const rootEl = document.documentElement;
+  const root = getComputedStyle(rootEl);
+  const remPx = parseFloat(root.fontSize);
+  const raw = name => root.getPropertyValue(name).trim();
+  const px = name => {
+    const v = raw(name);
+    return v.endsWith("rem") ? parseFloat(v) * remPx : parseFloat(v);
+  };
+  const near = (a, b) => Math.abs(a - b) <= T;
+  const rect = e => e.getBoundingClientRect();
+  const ICON_W = px("--icon-width"), ICON_H = px("--icon-height");
+  const FONT = px("--font-size-result");
+  const SPACE = px("--result-space") || 0;
+  const SHOWN = 3;
+
+  const list = document.querySelector(".MuiList-root");
+  const items = [...document.querySelectorAll(".MuiList-root > div > div")];
+  if (!list || items.length === 0) return ["チャットの発言が見つからない"];
+
+  const shown = items.filter(d => getComputedStyle(d).display !== "none");
+  const expected = Math.min(SHOWN, items.length);
+  if (shown.length !== expected) problems.push(`表示されている発言が ${shown.length} 件（設定は最後の ${expected} 件）`);
+  if (shown.some(d => items.indexOf(d) < items.length - expected)) problems.push(`最後の${SHOWN}件より前の発言が表示されている`);
+  if (shown.length === 0) return problems;
+
+  // 上揃え・下揃えの位置（--is-bottom が auto なら上揃え）
+  const l = rect(list);
+  const first = rect(shown[0]), last = rect(shown[shown.length - 1]);
+  if (raw("--is-bottom") === "auto") {
+    const want = l.top + (px("--is-top") || 0) + SPACE;
+    if (!near(first.top, want)) problems.push(`最初の発言の上端が ${Math.round(first.top - l.top)}px（設定は ${Math.round(want - l.top)}px）`);
+  } else {
+    const want = l.bottom - (px("--is-bottom") || 0) - SPACE;
+    if (!near(last.bottom, want)) problems.push(`最後の発言の下端がチャット欄の下から ${Math.round(l.bottom - last.bottom)}px（設定は ${Math.round(l.bottom - want)}px）`);
+  }
+  if (last.bottom > innerHeight + T) problems.push("最後の発言が画面の下にはみ出している");
+
+  let prev = null;
+  shown.forEach((d, i) => {
+    const name = `最後から${shown.length - i}番目の発言`;
+    const box = rect(d);
+    if (prev) {
+      if (box.top < prev.bottom - T) problems.push(`${name}: 前の発言と重なっている`);
+      // 発言同士の間隔は --result-space ぶんだけ（仮想リストの位置ずらしが残ると大きく空く）
+      if (box.top - prev.bottom > SPACE + T) problems.push(`${name}: 前の発言との間が ${Math.round(box.top - prev.bottom)}px 空いている（設定は ${SPACE}px）`);
+    }
+    prev = box;
+
+    const av = d.querySelector(".MuiListItemAvatar-root");
+    const wrap = av && av.firstElementChild;
+    if (wrap) {
+      const w = rect(wrap);
+      if (!near(w.width, ICON_W) || !near(w.height, ICON_H)) problems.push(`${name}: アイコンの枠が ${Math.round(w.width)}×${Math.round(w.height)}（設定は ${ICON_W}×${ICON_H}）`);
+    }
+    const img = av && av.querySelector("img");
+    if (img) {
+      const m = rect(img);
+      if (!near(m.width, ICON_W)) problems.push(`${name}: アイコン画像の幅が ${Math.round(m.width)}px（設定は ${ICON_W}px）`);
+    }
+    const text = d.querySelector("p.MuiTypography-root");
+    if (text && !near(parseFloat(getComputedStyle(text).fontSize), FONT)) problems.push(`${name}: 文字の大きさが ${getComputedStyle(text).fontSize}（設定は ${FONT}px）`);
+    if (text && av && rect(text).left < rect(av).right - T) problems.push(`${name}: 本文がアイコンに重なっている`);
+  });
+  return problems;
+}
