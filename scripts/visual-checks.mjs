@@ -1,7 +1,7 @@
 // ccfolayer 見た目チェック
 // CSS を1ファイルずつ当てた画面で、要素の寸法と位置が CSS の設定どおりになっているかを確かめる。
 // どの関数もブラウザのページ内で実行され、問題の説明（日本語）の配列を返す。
-// 期待値はハードコードせず、CSS の :root の変数（--avatar-width など）から読むので、
+// 期待値はハードコードせず、CSS の :root の変数（--frame-width など）から読むので、
 // 利用者が色やサイズを書き換えても誤検知しない。
 
 // ステータス表示（status/ccfolayer-status-001.css）
@@ -16,10 +16,10 @@ export function checkStatus() {
   };
   const near = (a, b) => Math.abs(a - b) <= T;
   const rect = e => e.getBoundingClientRect();
-  const W = px("--avatar-width"), H = px("--avatar-height"), B = px("--avatar-border-size") || 0;
-  const RADIUS = px("--avatar-border-radius");
-  const SW = px("--status-width"), SH = px("--status-height"), SB = px("--status-border-width") || 0;
-  const COLS = px("--status-column") || 1;
+  const W = px("--frame-width"), H = px("--frame-height"), B = px("--frame-line") || 0;
+  const RADIUS = px("--frame-radius");
+  const SW = px("--bar-width"), SH = px("--bar-height"), SB = px("--bar-line") || 0;
+  const COLS = px("--bar-columns") || 1;
 
   const rows = [...document.querySelectorAll("div:has(> .MuiBadge-root > .MuiAvatar-root)")];
   if (rows.length === 0) return ["キャラ駒のステータス表示が見つからない"];
@@ -110,10 +110,10 @@ export function checkChat() {
   };
   const near = (a, b) => Math.abs(a - b) <= T;
   const rect = e => e.getBoundingClientRect();
-  const ICON_W = px("--icon-width"), ICON_H = px("--icon-height");
-  const MAIN_W = px("--primary-icon-width"), MAIN_H = px("--primary-icon-height");
-  const MAIN_CHAT_H = px("--primary-chat-height");
-  const FONT = px("--font-size-result"), MAIN_FONT = px("--primary-chat-font-size");
+  const ICON_W = px("--small-icon-size"), ICON_H = ICON_W;
+  const MAIN_W = px("--big-icon-size"), MAIN_H = MAIN_W;
+  const MAIN_CHAT_H = px("--big-row-height");
+  const FONT = px("--small-font-size"), MAIN_FONT = px("--big-font-size");
 
   const items = [...document.querySelectorAll(".MuiList-root > div > div")];
   if (items.length === 0) return ["チャットの発言が見つからない"];
@@ -184,9 +184,9 @@ export function checkZatsudan() {
   };
   const near = (a, b) => Math.abs(a - b) <= T;
   const rect = e => e.getBoundingClientRect();
-  const ICON_W = px("--icon-width"), ICON_H = px("--icon-height");
-  const FONT = px("--font-size-result");
-  const SPACE = px("--result-space") || 0;
+  const ICON_W = px("--icon-size"), ICON_H = ICON_W;
+  const FONT = px("--font-size");
+  const SPACE = px("--row-gap") || 0;
   const SHOWN = 3;
 
   const list = document.querySelector(".MuiList-root");
@@ -199,14 +199,14 @@ export function checkZatsudan() {
   if (shown.some(d => items.indexOf(d) < items.length - expected)) problems.push(`最後の${SHOWN}件より前の発言が表示されている`);
   if (shown.length === 0) return problems;
 
-  // 上揃え・下揃えの位置（--is-bottom が auto なら上揃え）
+  // 上揃え・下揃えの位置（--chat-bottom が auto なら上揃え）
   const l = rect(list);
   const first = rect(shown[0]), last = rect(shown[shown.length - 1]);
-  if (raw("--is-bottom") === "auto") {
-    const want = l.top + (px("--is-top") || 0) + SPACE;
+  if (raw("--chat-bottom") === "auto") {
+    const want = l.top + (px("--chat-top") || 0) + SPACE;
     if (!near(first.top, want)) problems.push(`最初の発言の上端が ${Math.round(first.top - l.top)}px（設定は ${Math.round(want - l.top)}px）`);
   } else {
-    const want = l.bottom - (px("--is-bottom") || 0) - SPACE;
+    const want = l.bottom - (px("--chat-bottom") || 0) - SPACE;
     if (!near(last.bottom, want)) problems.push(`最後の発言の下端がチャット欄の下から ${Math.round(l.bottom - last.bottom)}px（設定は ${Math.round(l.bottom - want)}px）`);
   }
   if (last.bottom > innerHeight + T) problems.push("最後の発言が画面の下にはみ出している");
@@ -217,7 +217,7 @@ export function checkZatsudan() {
     const box = rect(d);
     if (prev) {
       if (box.top < prev.bottom - T) problems.push(`${name}: 前の発言と重なっている`);
-      // 発言同士の間隔は --result-space ぶんだけ（仮想リストの位置ずらしが残ると大きく空く）
+      // 発言同士の間隔は --row-gap ぶんだけ（仮想リストの位置ずらしが残ると大きく空く）
       if (box.top - prev.bottom > SPACE + T) problems.push(`${name}: 前の発言との間が ${Math.round(box.top - prev.bottom)}px 空いている（設定は ${SPACE}px）`);
     }
     prev = box;

@@ -2,9 +2,10 @@
 
 TRPGセッション際のココフォリアをOBSで録画するにあたり、見た目をCSSでカスタムします。
 
-## お借りしています
-- [OBSでココフォリアを表示させる時のカスタムCSSについて | U7D05 BAR](https://ydk.vc/obs-ccfolia-css/)
-- [you-custom-css｜Made by 葉桜ヨウ](https://scrapbox.io/you-custom-css/)
+## 以前の版について
+2026年12月に書き直すまでは、次の方々のCSSを元にしていました。今のCSSは、見た目を仕様として書き出し、一から書き直したものです。
+- ステータス表示：[OBSでココフォリアを表示させる時のカスタムCSSについて | U7D05 BAR](https://ydk.vc/obs-ccfolia-css/)
+- チャット表示：[you-custom-css｜Made by 葉桜ヨウ](https://scrapbox.io/you-custom-css/)
 
 ## ファイル
 
