@@ -26,8 +26,9 @@ const OPTIONAL = [
 ];
 // キャラごとの調整ブロック（画像URLで当てるもの）は利用者が書き換える前提なので照合しない
 // 最後の発言のアイコン画像は、最後がステータス変更などのシステムメッセージ（アイコンなし）だと0件になる
-const isOptional = sel => OPTIONAL.includes(sel) || sel.includes("img[src*=")
-  || (sel.includes("nth-last-child") && /\bimg\b/.test(sel));
+// 画像のない発言だけに当てる指定も、部屋に画像のない発言がないと0件になる
+const isOptional = sel => OPTIONAL.some(o => sel === o || sel.endsWith(" " + o)) || sel.includes("img[src*=")
+  || (sel.includes("last-child") && /\bimg\b/.test(sel));
 
 const strip = s => s.replace(/::?(before|after)\b/g, "").trim();
 const selectorsOf = css => {
