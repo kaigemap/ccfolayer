@@ -4,7 +4,7 @@
 // スクリーンショット（CSS を当てた状態）に保存する。
 import { chromium } from "playwright";
 import { readFileSync, writeFileSync } from "node:fs";
-import { checkStatus, checkChat } from "./visual-checks.mjs";
+import { checkStatus, checkChat, checkZatsudan } from "./visual-checks.mjs";
 
 // テスト部屋の URL は公開リポジトリに書かず、リポジトリの Secret「CCFOLIA_ROOM」から渡す
 const ROOM = process.env.CCFOLIA_ROOM;
@@ -15,6 +15,7 @@ if (!ROOM) {
 const FILES = {
   status: "status/ccfolayer-status-001.css",
   chat: "chat/ccfolayer-chat-001.css",
+  zatsudan: "chat/ccfolayer-chat-zatsudan-001.css",
 };
 // 部屋の状態や MUI の版によっては0件でも正常なもの
 const OPTIONAL = [
@@ -65,7 +66,7 @@ const broken = loaded
   : [];
 
 // 見た目チェック: CSS を1ファイルずつ当てた画面で、寸法と位置が設定どおりかを測る
-const VISUAL = { status: checkStatus, chat: checkChat };
+const VISUAL = { status: checkStatus, chat: checkChat, zatsudan: checkZatsudan };
 const visual = [];
 if (loaded) {
   await page.close();
