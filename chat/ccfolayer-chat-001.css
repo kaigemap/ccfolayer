@@ -195,16 +195,19 @@ body {
   bottom: 0;
   margin: 0;
 }
+/* 右へずらした分が切れないよう、枠からはみ出しても見せる */
 [role="log"] > div > div:last-child .MuiListItemAvatar-root > div {
   width: var(--big-icon-size);
   height: var(--big-icon-size);
   border-radius: 0;
+  overflow: visible;
 }
 [role="log"] > div > div:last-child .MuiListItemAvatar-root .MuiAvatar-root {
   display: flex;
   align-items: flex-end;
   border-radius: 0;
   background: transparent;
+  overflow: visible;
 }
 [role="log"] > div > div:last-child .MuiListItemAvatar-root img {
   width: 100%;
