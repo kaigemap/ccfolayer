@@ -103,7 +103,7 @@ hr {
 }
 
 /**　ダイス結果 */
-.MuiList-root > div > div > div {
+.MuiList-root > div > div {
   padding: var(--background-padding) !important;
   background: var(--background-color) !important;
   border: solid var(--border-width) var(--border-color) !important;
@@ -163,12 +163,16 @@ hr {
   background-color: rgba(0, 0, 0, 0) !important;
 }
 
-/** ダイス結果のスクロールを発生させないよう高さを指定 */
-.MuiList-root > div {
-  height: 100% !important;
+/** ダイス結果のスクロールを発生させない
+   （ココフォリア1.38.5からチャット欄の .MuiList-root 自体がスクロールする） */
+.MuiList-root {
+  overflow: hidden !important;
 }
-.MuiList-root > div > div {
+/** 発言をまとめる入れ物。ココフォリア側で全発言ぶんの高さが付くので、
+   表示する発言の高さに合わせて上揃え・下揃えする */
+.MuiList-root > div {
   position: absolute !important;
+  height: auto !important;
   /** ダイス結果の上揃え、下揃えを設定 */
   top: var(--is-top) !important;
   bottom: var(--is-bottom) !important;
@@ -232,7 +236,7 @@ span.MuiTypography-root.MuiTypography-caption {
 アニメーション設定改変
 **************************/
 
-.MuiList-root>div>div>div {
+.MuiList-root>div>div {
   animation-name: fadeBottomToTopToLeft;
   animation-duration: 20s;
   animation-fill-mode:forwards;
@@ -270,7 +274,7 @@ ccfolayer-chat-001
 **************************/
 
 /* 表示個数の指定 */
-.MuiList-root>div>div>div:nth-last-child(-n+5) {
+.MuiList-root>div>div:nth-last-child(-n+5) {
   display: block !important;
   padding-top: 0px !important;
   padding-bottom: 0px !important;
@@ -304,7 +308,7 @@ ccfolayer-chat-001
 }
 
 /* チャット欄入れ物 */
-.MuiList-root>div>div>div>div {
+.MuiList-root>div>div>div {
   padding: 0;
   position: relative;
 }
@@ -392,34 +396,34 @@ ccfolayer-chat-001
 }
 
 /* 通常チャット位置をあわせる */
-.MuiList-root>div>div>div:nth-last-child(-n+5) {
+.MuiList-root>div>div:nth-last-child(-n+5) {
   padding-left: var(--primary-icon-width) !important;
 }
-.MuiList-root>div>div>div:nth-last-child(-n+1) {
+.MuiList-root>div>div:nth-last-child(-n+1) {
   padding-left: 0 !important;
 }
 
 /* チャット欄入れ物 */
-.MuiList-root>div>div>div:nth-last-child(-n+1) {
+.MuiList-root>div>div:nth-last-child(-n+1) {
   height: var(--primary-chat-height) !important;
   margin-top: 8px !important;
 }
 
 /* チャット欄アイコン入れ物 */
-.MuiList-root>div>div>div:nth-last-child(-n+1) .MuiListItemAvatar-root {
+.MuiList-root>div>div:nth-last-child(-n+1) .MuiListItemAvatar-root {
   margin-right: 0 !important;
   overflow: hidden;
   margin-top: calc(-1 * calc(var(--primary-icon-height) - var(--primary-chat-height)))  !important;
 }
 
 /**　中間wrapper divをメインアイコンサイズに合わせる（上記と同じ理由） */
-.MuiList-root>div>div>div:nth-last-child(-n+1) .MuiListItemAvatar-root > div {
+.MuiList-root>div>div:nth-last-child(-n+1) .MuiListItemAvatar-root > div {
   width: var(--primary-icon-width) !important;
   height: var(--primary-icon-height) !important;
 }
 
 /**　チャット欄アイコン背景 */
-.MuiList-root>div>div>div:nth-last-child(-n+1) .MuiListItemAvatar-root .MuiAvatar-root:has(> img) {
+.MuiList-root>div>div:nth-last-child(-n+1) .MuiListItemAvatar-root .MuiAvatar-root:has(> img) {
   width: var(--primary-icon-width) !important;
   height: var(--primary-icon-height) !important;
   background: var(--icon-background-color) !important;
@@ -438,7 +442,7 @@ ccfolayer-chat-001
      ・縦長（例 535x1920）→ 360x360 にクロップされ、上部＝顔が残る
    ※通常サイズ（36px）側はoverflow:hiddenの親が無く、はみ出すと
      隣の行に被るため未変更（MUI既定のcover任せ）。 */
-.MuiList-root>div>div>div:nth-last-child(-n+1) .MuiListItemAvatar-root img {
+.MuiList-root>div>div:nth-last-child(-n+1) .MuiListItemAvatar-root img {
   width: var(--primary-icon-width) !important;
   height: auto !important;
   max-height: 100% !important;
@@ -449,7 +453,7 @@ ccfolayer-chat-001
 }
 
 /* 名前をアイコン裏の色に転用 */
-.MuiList-root>div>div>div:nth-last-child(-n+1) .MuiListItemText-primary {
+.MuiList-root>div>div:nth-last-child(-n+1) .MuiListItemText-primary {
   position: relative;
   z-index: -1;
   border-radius: var(--primary-icon-radius);
@@ -458,7 +462,7 @@ ccfolayer-chat-001
   margin-left: 0;
 }
 
-.MuiList-root>div>div>div:nth-last-child(-n+1) .MuiListItemText-primary::before {
+.MuiList-root>div>div:nth-last-child(-n+1) .MuiListItemText-primary::before {
   position: absolute;
   top: calc(-1*var(--primary-chat-margin-top));
   left: 0;
@@ -473,19 +477,19 @@ ccfolayer-chat-001
 }
 
 /* テキスト位置調整 */
-.MuiList-root>div>div>div:nth-last-child(-n+1) .css-1xar93x {
+.MuiList-root>div>div:nth-last-child(-n+1) .css-1xar93x {
   margin-top: var(--primary-chat-margin-top);
   margin-left: calc(var(--icon-width) + var(--icon-margin-right));
   height: calc(var(--primary-chat-height) - var(--primary-chat-margin-top)*2)
 }
 
 /* 名前テキスト調整 */
-.MuiList-root>div>div>div:nth-last-child(-n+1) .MuiListItemText-primary {
+.MuiList-root>div>div:nth-last-child(-n+1) .MuiListItemText-primary {
   font-size: var(--primary-chat-font-size) !important;
 }
 
 /* 本文テキスト調整 */
-.MuiList-root>div>div>div:nth-last-child(-n+1) p.MuiTypography-root {
+.MuiList-root>div>div:nth-last-child(-n+1) p.MuiTypography-root {
   font-size: var(--primary-chat-font-size) !important;
   margin-top: .5em;
   overflow-y: clip;
@@ -514,6 +518,6 @@ ccfolayer-chat-001
 
 /* 画像のない発言（HPやSANの変更ログなど）では、名前色の丸を出さない。
    丸を残したいときはこのブロックを消す。最後の発言（大きい表示）は対象外 */
-.MuiList-root>div>div>div:not(:nth-last-child(-n+1)):not(:has(.MuiListItemAvatar-root img)) .MuiListItemText-primary::before {
+.MuiList-root>div>div:not(:nth-last-child(-n+1)):not(:has(.MuiListItemAvatar-root img)) .MuiListItemText-primary::before {
   background: transparent !important;
 }
