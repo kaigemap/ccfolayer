@@ -16,7 +16,59 @@ permissions:
   issues: write
 
 jobs:
+  # ココフォリアのトップページから、<title>「CCFOLIA x.y.z」の版と、読み込む JS/CSS のファイル名
+  # （中身のハッシュ入り。中身が変われば版が同じでも名前が変わる）を読む。
+  # 「この版・このファイル群・この CSS」の組み合わせを前に照合したかを Actions のキャッシュで調べ、
+  # 照合済みなら、ブラウザを立ち上げる照合ジョブを飛ばす。
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: ココフォリアの版と読み込むファイルを調べる
+        id: version
+        run: |
+          curl -sfL --max-time 30 -A "Mozilla/5.0 (ccfolayer selector-check)" https://ccfolia.com/ -o top.html || true
+          version=$(grep -o '<title>[^<]*</title>' top.html 2>/dev/null | grep -oE 'CCFOLIA[[:space:]]+[0-9.]+' | grep -oE '[0-9.]+$' || true)
+          assets=$(grep -oE '/assets/[^"]+\.(js|css)' top.html 2>/dev/null | sort -u || true)
+          if [ -n "$assets" ]; then
+            assets_hash=$(printf '%s\n' "$assets" | sha256sum | cut -c1-16)
+          else
+            assets_hash=""
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "assets=$assets_hash" >> "$GITHUB_OUTPUT"
+          echo "ココフォリア: ${version:-版を読めませんでした}"
+          echo "読み込むファイル:"
+          echo "${assets:-（読めませんでした）}"
+      - name: キャッシュのキーを作る
+        id: key
+        if: steps.version.outputs.version != '' && steps.version.outputs.assets != ''
+        run: echo "key=selector-check-seen-${{ steps.version.outputs.version }}-${{ steps.version.outputs.assets }}-${{ hashFiles('status/**', 'chat/**', 'scripts/**', '.github/workflows/selector-check.yml') }}" >> "$GITHUB_OUTPUT"
+      - name: 前に照合したか調べる
+        id: seen
+        if: steps.key.outputs.key != '' && github.event_name == 'schedule'
+        uses: actions/cache/restore@v5
+        with:
+          path: .selector-check-seen
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+      - name: 照合するか決める
+        id: decide
+        run: |
+          if [ "${{ steps.seen.outputs.cache-hit }}" = "true" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::ココフォリア ${{ steps.version.outputs.version }}（読み込むファイルも前回と同じ）と今の CSS の組み合わせは照合済みなので、今日は照合を飛ばします。"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
   check:
+    needs: version
+    if: needs.version.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -82,3 +134,19 @@ jobs:
           else
             gh issue create --title "$title" --body-file body.md
           fi
+
+      # 部屋を読み込めたときだけ「照合済み」を記録する。読み込みに失敗した日は、翌朝もう一度照合する。
+      - name: 照合済みとして記録する
+        id: mark
+        if: github.event_name != 'pull_request' && needs.version.outputs.key != ''
+        run: |
+          if [ "$(jq -r '.loaded' selector-check-result.json)" = "true" ]; then
+            date -u +%FT%TZ > .selector-check-seen
+            echo "save=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: 照合済みの記録をキャッシュに保存する
+        if: steps.mark.outputs.save == 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: .selector-check-seen
+          key: ${{ needs.version.outputs.key }}
