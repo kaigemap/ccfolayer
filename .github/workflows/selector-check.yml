@@ -16,8 +16,9 @@ permissions:
   issues: write
 
 jobs:
-  # ココフォリアのトップページの <title>「CCFOLIA x.y.z」から版を読み、
-  # 「この版とこの CSS の組み合わせ」を前に照合したかを Actions のキャッシュで調べる。
+  # ココフォリアのトップページから、<title>「CCFOLIA x.y.z」の版と、読み込む JS/CSS のファイル名
+  # （中身のハッシュ入り。中身が変われば版が同じでも名前が変わる）を読む。
+  # 「この版・このファイル群・この CSS」の組み合わせを前に照合したかを Actions のキャッシュで調べ、
   # 照合済みなら、ブラウザを立ち上げる照合ジョブを飛ばす。
   version:
     runs-on: ubuntu-latest
@@ -27,17 +28,26 @@ jobs:
       run: ${{ steps.decide.outputs.run }}
     steps:
       - uses: actions/checkout@v5
-      - name: ココフォリアの版を読む
+      - name: ココフォリアの版と読み込むファイルを調べる
         id: version
         run: |
-          version=$(curl -sfL --max-time 30 -A "Mozilla/5.0 (ccfolayer selector-check)" https://ccfolia.com/ \
-            | grep -o '<title>[^<]*</title>' | grep -oE 'CCFOLIA[[:space:]]+[0-9.]+' | grep -oE '[0-9.]+$' || true)
+          curl -sfL --max-time 30 -A "Mozilla/5.0 (ccfolayer selector-check)" https://ccfolia.com/ -o top.html || true
+          version=$(grep -o '<title>[^<]*</title>' top.html 2>/dev/null | grep -oE 'CCFOLIA[[:space:]]+[0-9.]+' | grep -oE '[0-9.]+$' || true)
+          assets=$(grep -oE '/assets/[^"]+\.(js|css)' top.html 2>/dev/null | sort -u || true)
+          if [ -n "$assets" ]; then
+            assets_hash=$(printf '%s\n' "$assets" | sha256sum | cut -c1-16)
+          else
+            assets_hash=""
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "ココフォリア: ${version:-読めませんでした}"
+          echo "assets=$assets_hash" >> "$GITHUB_OUTPUT"
+          echo "ココフォリア: ${version:-版を読めませんでした}"
+          echo "読み込むファイル:"
+          echo "${assets:-（読めませんでした）}"
       - name: キャッシュのキーを作る
         id: key
-        if: steps.version.outputs.version != ''
-        run: echo "key=selector-check-seen-${{ steps.version.outputs.version }}-${{ hashFiles('status/**', 'chat/**', 'scripts/**', '.github/workflows/selector-check.yml') }}" >> "$GITHUB_OUTPUT"
+        if: steps.version.outputs.version != '' && steps.version.outputs.assets != ''
+        run: echo "key=selector-check-seen-${{ steps.version.outputs.version }}-${{ steps.version.outputs.assets }}-${{ hashFiles('status/**', 'chat/**', 'scripts/**', '.github/workflows/selector-check.yml') }}" >> "$GITHUB_OUTPUT"
       - name: 前に照合したか調べる
         id: seen
         if: steps.key.outputs.key != '' && github.event_name == 'schedule'
@@ -51,7 +61,7 @@ jobs:
         run: |
           if [ "${{ steps.seen.outputs.cache-hit }}" = "true" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::ココフォリア ${{ steps.version.outputs.version }} と今の CSS の組み合わせは照合済みなので、今日は照合を飛ばします。"
+            echo "::notice::ココフォリア ${{ steps.version.outputs.version }}（読み込むファイルも前回と同じ）と今の CSS の組み合わせは照合済みなので、今日は照合を飛ばします。"
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
